@@ -1,0 +1,16 @@
+# Binaries & downloads (fetched via scripts/setup.ps1)
+bin/
+*.exe
+*.apk
+*.zip
+*.dll
+
+# Runtime artifacts & logs
+*.log
+cache.db
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

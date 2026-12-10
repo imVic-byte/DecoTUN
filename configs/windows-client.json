@@ -1,0 +1,74 @@
+{
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "dns-deco-udp",
+        "type": "udp",
+        "server": "1.1.1.1",
+        "server_port": 53,
+        "detour": "deco-socks"
+      }
+    ],
+    "final": "dns-deco-udp",
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "interface_name": "DecoTUN",
+      "address": [
+        "198.18.0.1/30"
+      ],
+      "mtu": 1400,
+      "auto_route": true,
+      "strict_route": true,
+      "route_exclude_address": [
+        "10.10.10.0/24",
+        "192.168.0.0/16",
+        "127.0.0.0/8"
+      ],
+      "stack": "mixed"
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "socks",
+      "tag": "deco-socks",
+      "server": "10.10.10.2",
+      "server_port": 1080,
+      "version": "5",
+      "udp_over_tcp": true,
+      "bind_interface": "Ethernet"
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "port": 53,
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "final": "deco-socks",
+    "default_domain_resolver": "dns-deco-udp"
+  }
+}
